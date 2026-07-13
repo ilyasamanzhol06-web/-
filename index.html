@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ты пойдёшь со мной на свидание? 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --blush:#fff0f5;
+  --rose:#f9a8c9;
+  --berry:#d63384;
+  --deep:#8b1a4a;
+  --cream:#fff8fb;
+  --card:#ffffffee;
+  --text:#3d1a2e;
+  --muted:#a06080;
+  --r:20px;
+}
+
+html,body{min-height:100%;background:linear-gradient(160deg,#fff0f5 0%,#fce4f0 50%,#fff0f5 100%);font-family:'Nunito',sans-serif;color:var(--text);overflow-x:hidden}
+
+/* ── Hearts background ── */
+.hearts-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.heart-float{position:absolute;bottom:-40px;animation:floatUp linear infinite;opacity:0;user-select:none}
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(-10deg) scale(0.8);opacity:0}
+  10%{opacity:0.7}
+  90%{opacity:0.4}
+  100%{transform:translateY(-110vh) rotate(15deg) scale(1.1);opacity:0}
+}
+
+/* ── Layout ── */
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+
+.screen{display:none;width:100%;max-width:400px;animation:fadeIn .4s ease}
+.screen.active{display:flex;flex-direction:column;align-items:center}
+@keyframes fadeIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--card);border-radius:var(--r);padding:32px 28px;width:100%;box-shadow:0 8px 48px rgba(214,51,132,0.18),0 2px 8px rgba(214,51,132,0.08);backdrop-filter:blur(8px)}
+
+/* ── Typography ── */
+.title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--deep);text-align:center;line-height:1.35;margin-bottom:8px}
+.subtitle{font-size:14px;color:var(--muted);text-align:center;margin-bottom:24px}
+.heart-deco{font-size:42px;text-align:center;margin-bottom:14px;display:block;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:50px;padding:14px 32px;font-size:16px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn-yes{background:linear-gradient(135deg,var(--berry),var(--deep));color:#fff;box-shadow:0 4px 24px rgba(214,51,132,0.45);animation:pulse 2s ease-in-out infinite;transition:transform .15s}
+.btn-yes:active{transform:scale(0.95)}
+@keyframes pulse{
+  0%,100%{box-shadow:0 4px 24px rgba(214,51,132,0.45)}
+  50%{box-shadow:0 4px 36px rgba(214,51,132,0.75),0 0 0 10px rgba(214,51,132,0.1)}
+}
+.btn-no{background:#fff;color:var(--muted);border:2px solid var(--rose);font-size:14px;padding:10px 22px;position:fixed;z-index:999;cursor:pointer;border-radius:50px;font-family:'Nunito',sans-serif;font-weight:700}
+.btn-primary{background:linear-gradient(135deg,var(--berry),var(--deep));color:#fff;width:100%;margin-top:8px;box-shadow:0 4px 18px rgba(214,51,132,0.3);border-radius:50px;padding:14px 32px;font-size:16px;font-weight:700;font-family:'Nunito',sans-serif;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,box-shadow .15s}
+.btn-primary:disabled{opacity:0.38;cursor:not-allowed;box-shadow:none}
+.btn-primary:not(:disabled):active{transform:scale(0.98)}
+
+/* ── Screen 1 ── */
+.btns-row{display:flex;gap:16px;justify-content:center;margin-top:4px}
+
+/* ── Screen 2: date/time ── */
+.field{margin-bottom:18px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.6px}
+.field input,.field select{width:100%;padding:13px 16px;border:2px solid var(--rose);border-radius:14px;font-size:15px;font-family:'Nunito',sans-serif;color:var(--text);background:#fff;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--berry)}
+
+/* ── Screen 3: chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
+.chip{padding:10px 16px;border-radius:50px;border:2px solid var(--rose);background:#fff;font-size:14px;font-family:'Nunito',sans-serif;color:var(--text);cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent;user-select:none}
+.chip.selected{background:linear-gradient(135deg,#fce4f0,#ffd6ea);border-color:var(--berry);color:var(--deep);font-weight:700}
+
+/* ── Screen 4: summary ── */
+.summary-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #fde8f2}
+.summary-row:last-child{border-bottom:none}
+.summary-icon{font-size:20px;width:28px;flex-shrink:0;text-align:center;margin-top:2px}
+.summary-val{font-size:15px;font-weight:700;color:var(--deep)}
+.summary-label{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── Screen 5: final ── */
+.big-heart{font-size:80px;animation:heartbeat 1.2s ease-in-out infinite;display:block;text-align:center;margin:4px 0 8px}
+@keyframes heartbeat{
+  0%,100%{transform:scale(1)}
+  14%{transform:scale(1.18)}
+  28%{transform:scale(1)}
+  42%{transform:scale(1.12)}
+  56%{transform:scale(1)}
+}
+.final-date{font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:var(--berry);text-align:center;margin:10px 0 4px;line-height:1.5}
+.final-prefs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.final-chip{padding:6px 14px;border-radius:50px;background:linear-gradient(135deg,#fce4f0,#ffd6ea);font-size:13px;color:var(--deep);font-weight:700}
+.tagline{font-family:'Playfair Display',serif;font-style:italic;text-align:center;color:var(--muted);font-size:15px;margin-top:16px}
+
+/* ── Admin trigger ── */
+#admin-trigger{position:fixed;bottom:10px;right:12px;font-size:11px;opacity:0.15;cursor:pointer;z-index:1000;user-select:none;-webkit-tap-highlight-color:transparent;color:var(--berry)}
+#admin-trigger:hover{opacity:0.35}
+
+/* ── Admin panel ── */
+#admin-panel{display:none;position:fixed;inset:0;background:rgba(61,26,46,0.93);z-index:9999;overflow-y:auto;padding:24px 16px}
+#admin-panel.open{display:block}
+.admin-card{background:#fff;border-radius:var(--r);padding:24px;max-width:420px;margin:0 auto}
+.admin-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--deep);margin-bottom:16px}
+.resp-item{padding:16px 0;border-bottom:1px solid #fde8f2}
+.resp-item:last-child{border-bottom:none}
+.resp-date-line{font-weight:700;color:var(--berry);font-size:15px}
+.resp-detail{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.7}
+.btn-close-admin{background:linear-gradient(135deg,var(--berry),var(--deep));color:#fff;border:none;padding:12px 24px;border-radius:50px;font-size:14px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+.btn-clear{background:#fff;color:#ef4444;border:2px solid #fca5a5;padding:9px 20px;border-radius:50px;font-size:13px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;margin-top:8px;width:100%}
+.empty-admin{text-align:center;color:var(--muted);font-size:14px;padding:24px 0}
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="hearts-bg"></div>
+
+<div id="app">
+
+  <!-- ══ Screen 1: Invitation ══ -->
+  <div class="screen active" id="s1">
+    <div class="card">
+      <span class="heart-deco">💕</span>
+      <div class="title">Ты пойдёшь<br>со мной на свидание?</div>
+      <div class="subtitle">Я очень хочу провести время с тобой ✨</div>
+      <div class="btns-row">
+        <button class="btn btn-yes" id="btn-yes" onclick="goTo('s2')">Да! 💖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Screen 2: Date & Time ══ -->
+  <div class="screen" id="s2">
+    <div class="card">
+      <span class="heart-deco">📅</span>
+      <div class="title">Когда тебе удобно?</div>
+      <div class="subtitle">Выбери дату и время нашей встречи</div>
+      <div class="field">
+        <label>Дата</label>
+        <input type="date" id="pick-date" onchange="checkStep2()">
+      </div>
+      <div class="field">
+        <label>Время</label>
+        <select id="pick-time" onchange="checkStep2()">
+          <option value="">Выбери время...</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="btn-s2" disabled onclick="goTo('s3')">Продолжить →</button>
+    </div>
+  </div>
+
+  <!-- ══ Screen 3: Preferences ══ -->
+  <div class="screen" id="s3">
+    <div class="card">
+      <span class="heart-deco">✨</span>
+      <div class="title">Что тебе по душе?</div>
+      <div class="subtitle">Выбери одно или несколько — я всё учту!</div>
+      <div class="chips" id="chips">
+        <div class="chip" data-val="Паста" onclick="toggleChip(this)">🍝 Паста</div>
+        <div class="chip" data-val="Бургер" onclick="toggleChip(this)">🍔 Бургер</div>
+        <div class="chip" data-val="Пицца" onclick="toggleChip(this)">🍕 Пицца</div>
+        <div class="chip" data-val="Корейская кухня" onclick="toggleChip(this)">🥢 Корейская</div>
+        <div class="chip" data-val="Вино" onclick="toggleChip(this)">🍷 Вино</div>
+        <div class="chip" data-val="Прогулка" onclick="toggleChip(this)">🚶‍♀️ Прогулка</div>
+        <div class="chip" data-val="Кино" onclick="toggleChip(this)">🎬 Кино</div>
+      </div>
+      <button class="btn-primary" id="btn-s3" disabled onclick="goTo('s4')">Продолжить →</button>
+    </div>
+  </div>
+
+  <!-- ══ Screen 4: Confirmation ══ -->
+  <div class="screen" id="s4">
+    <div class="card">
+      <span class="heart-deco">🌸</span>
+      <div class="title">Всё верно?</div>
+      <div class="subtitle" style="margin-bottom:20px">Проверь перед отправкой</div>
+      <div id="summary"></div>
+      <button class="btn-primary" style="margin-top:20px" onclick="submitAnswer()">Отправить ответ 💌</button>
+    </div>
+  </div>
+
+  <!-- ══ Screen 5: Final ══ -->
+  <div class="screen" id="s5">
+    <div class="card" style="text-align:center">
+      <span class="big-heart">❤️</span>
+      <div class="title">Это будет незабываемо!</div>
+      <div class="final-date" id="final-text"></div>
+      <div class="final-prefs" id="final-prefs"></div>
+      <div class="tagline">Жду нашу встречу с нетерпением 🌹</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- "No" button — wanders around -->
+<button class="btn-no" id="btn-no"
+  onmouseenter="runAway()"
+  ontouchstart="runAway()"
+  onclick="runAway(); return false;">Нет</button>
+
+<!-- Secret admin trigger (5 taps) -->
+<div id="admin-trigger" onclick="adminTap()">♡</div>
+
+<!-- Admin panel -->
+<div id="admin-panel">
+  <div class="admin-card">
+    <div class="admin-title">💌 Ответы</div>
+    <div id="admin-content"></div>
+    <button class="btn-close-admin" onclick="closeAdmin()">Закрыть</button>
+    <button class="btn-clear" onclick="clearData()">Очистить историю</button>
+  </div>
+</div>
+
+<script>
+// ── State ──
+const answers = { date:'', time:'', prefs:[] };
+let adminTaps = 0, adminTimer;
+
+// ── Floating hearts ──
+(function() {
+  const bg = document.getElementById('hearts-bg');
+  const emojis = ['💕','❤️','💖','💗','💓','🌸','✨','🥰'];
+  function add() {
+    const el = document.createElement('div');
+    el.className = 'heart-float';
+    el.textContent = emojis[Math.random()*emojis.length|0];
+    el.style.cssText = `left:${Math.random()*100}%;font-size:${12+Math.random()*16}px`;
+    const dur = 7 + Math.random()*8;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = (Math.random()*3) + 's';
+    bg.appendChild(el);
+    setTimeout(() => el.remove(), (dur+4)*1000);
+  }
+  for (let i=0;i<10;i++) setTimeout(add, i*300);
+  setInterval(add, 900);
+})();
+
+// ── Navigation ──
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 's2') initDatePicker();
+  if (id === 's4') renderSummary();
+}
+
+// ── Date / Time ──
+function initDatePicker() {
+  const dp = document.getElementById('pick-date');
+  dp.min = new Date().toISOString().split('T')[0];
+  if (answers.date) dp.value = answers.date;
+
+  const tp = document.getElementById('pick-time');
+  if (tp.options.length <= 1) {
+    for (let h=18; h<=22; h++) {
+      ['00','30'].forEach(m => {
+        const v = `${String(h).padStart(2,'0')}:${m}`;
+        tp.appendChild(new Option(v, v));
+      });
+    }
+    tp.appendChild(new Option('23:00','23:00'));
+  }
+  if (answers.time) tp.value = answers.time;
+  checkStep2();
+}
+
+function checkStep2() {
+  const d = document.getElementById('pick-date').value;
+  const t = document.getElementById('pick-time').value;
+  if (d) answers.date = d;
+  if (t) answers.time = t;
+  document.getElementById('btn-s2').disabled = !(d && t);
+}
+
+// ── Chips ──
+function toggleChip(el) {
+  el.classList.toggle('selected');
+  answers.prefs = [...document.querySelectorAll('.chip.selected')].map(c => c.dataset.val);
+  document.getElementById('btn-s3').disabled = answers.prefs.length === 0;
+}
+
+// ── Summary ──
+function renderSummary() {
+  const d = new Date(answers.date + 'T12:00:00');
+  const dateStr = d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('summary').innerHTML = `
+    <div class="summary-row">
+      <span class="summary-icon">📅</span>
+      <div><div class="summary-val">${dateStr}</div><div class="summary-label">Дата встречи</div></div>
+    </div>
+    <div class="summary-row">
+      <span class="summary-icon">🕕</span>
+      <div><div class="summary-val">${answers.time}</div><div class="summary-label">Время</div></div>
+    </div>
+    <div class="summary-row">
+      <span class="summary-icon">✨</span>
+      <div><div class="summary-val">${answers.prefs.join(' · ')}</div><div class="summary-label">Предпочтения</div></div>
+    </div>`;
+}
+
+// ── Submit ──
+function submitAnswer() {
+  const record = { date:answers.date, time:answers.time, prefs:[...answers.prefs], sent:new Date().toISOString() };
+  const hist = JSON.parse(localStorage.getItem('date_inv')||'[]');
+  hist.push(record);
+  localStorage.setItem('date_inv', JSON.stringify(hist));
+
+  const dateStr = new Date(answers.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'long'});
+  document.getElementById('final-text').textContent = `Приглашаю тебя на свидание ${dateStr}, в ${answers.time}`;
+  document.getElementById('final-prefs').innerHTML = answers.prefs.map(p=>`<span class="final-chip">${p}</span>`).join('');
+  document.getElementById('btn-no').style.display = 'none';
+  goTo('s5');
+}
+
+// ── "No" button escape ──
+const noBtn = document.getElementById('btn-no');
+const phrases = ['Нет','Ну пожалуйста 😅','Нет-нет!','Подожди...','Ну же! 🥺','Пожааалуйста!','Не та кнопка 😈','Точно нет? 😂','Ладно, уговорил 😂'];
+let phraseIdx = 0;
+
+function placeNoBtn() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w = noBtn.offsetWidth || 90, h = noBtn.offsetHeight || 46;
+  noBtn.style.left   = Math.max(8, Math.random()*(vw-w-8)) + 'px';
+  noBtn.style.top    = Math.max(8, Math.random()*(vh-h-8)) + 'px';
+  noBtn.style.bottom = 'auto';
+  noBtn.style.right  = 'auto';
+}
+
+function runAway() {
+  phraseIdx = Math.min(phraseIdx+1, phrases.length-1);
+  noBtn.textContent = phrases[phraseIdx];
+  placeNoBtn();
+}
+
+window.addEventListener('load', placeNoBtn);
+window.addEventListener('resize', placeNoBtn);
+
+// ── Admin ──
+function adminTap() {
+  clearTimeout(adminTimer);
+  adminTaps++;
+  if (adminTaps >= 5) { adminTaps = 0; openAdmin(); return; }
+  adminTimer = setTimeout(()=>{ adminTaps=0; }, 2500);
+}
+
+function openAdmin() {
+  const hist = JSON.parse(localStorage.getItem('date_inv')||'[]');
+  const el = document.getElementById('admin-content');
+  if (!hist.length) {
+    el.innerHTML = '<div class="empty-admin">Ответов пока нет 🕊️</div>';
+  } else {
+    el.innerHTML = [...hist].reverse().map(r => {
+      const sent = new Date(r.sent).toLocaleString('ru-RU');
+      const d = new Date(r.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'});
+      return `<div class="resp-item">
+        <div class="resp-date-line">📅 ${d} · 🕕 ${r.time}</div>
+        <div class="resp-detail">Предпочтения: ${r.prefs.join(', ')}<br>Отправлено: ${sent}</div>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('admin-panel').classList.add('open');
+}
+
+function closeAdmin() { document.getElementById('admin-panel').classList.remove('open'); }
+function clearData() {
+  if (confirm('Очистить всю историю ответов?')) { localStorage.removeItem('date_inv'); closeAdmin(); }
+}
+</script>
+</body>
+</html>
